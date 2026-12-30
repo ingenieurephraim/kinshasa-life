@@ -23,7 +23,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 app.prepend(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xd8e7ef, 0x78624b, 2));
+const ambientLight = new THREE.HemisphereLight(0xd8e7ef, 0x78624b, 2);
+scene.add(ambientLight);
 const sun = new THREE.DirectionalLight(0xffd29a, 3.1);
 sun.position.set(-35, 55, 25);
 sun.castShadow = true;
@@ -68,9 +69,11 @@ function car(x,z,color,rotation=0){
  const paint=mat(color,.55),tire=mat(0x202525);
  const body=new THREE.Mesh(new THREE.BoxGeometry(2.05,.65,4.1),paint);body.position.y=.72;body.castShadow=true;group.add(body);
  const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.62,2.05),glass);cabin.position.set(0,1.32,-.1);group.add(cabin);
+ const wheels=[];
  for(const xx of [-.82,.82])for(const zz of [-1.35,1.35]){
-  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,12),tire);wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.42,zz);group.add(wheel);
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,12),tire);wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.42,zz);group.add(wheel);wheels.push(wheel);
  }
+ group.userData.wheels=wheels;
  const lamp=mat(0xffd68a);for(const xx of [-.65,.65]){const light=new THREE.Mesh(new THREE.BoxGeometry(.35,.16,.05),lamp);light.position.set(xx,.78,-2.08);group.add(light);}
  scene.add(group);return group;
 }
@@ -275,6 +278,7 @@ function animate(){
  cars[0].position.z-=dt*4.4;if(cars[0].position.z<-52)cars[0].position.z=52;
  cars[1].position.z+=dt*3.1;if(cars[1].position.z>52)cars[1].position.z=-52;
  cars[2].position.z-=dt*2.8;if(cars[2].position.z<-52)cars[2].position.z=52;
+ cars.forEach((vehicle,index)=>vehicle.userData.wheels.forEach(wheel=>{wheel.rotation.x+=dt*(index===1?-9:9);}));
  walkers.forEach((p,i)=>{
   p.position.z+=Math.sin(t*.8+i)*dt*.22;p.position.x+=Math.cos(t*.7+i)*dt*.08;
   p.userData.legs.forEach((leg,j)=>{leg.rotation.x=Math.sin(t*3+i+j)*.12;});
@@ -287,7 +291,16 @@ setTimeout(()=>loading?.classList.add('hidden'),700);
 setTimeout(()=>loading?.remove(),1500);
 function updateClock(){
  const now=new Date();document.querySelector('#clock').textContent=now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
- const hour=now.getHours();document.querySelector('#daypart').textContent=hour<12?'MATIN':hour<18?'APRÈS-MIDI':'SOIR';
+ const hour=now.getHours()+now.getMinutes()/60;
+ document.querySelector('#daypart').textContent=hour<12?'MATIN':hour<18?'APRÈS-MIDI':'SOIR';
+ // L'éclairage du quartier suit l'heure locale : lumière chaude le jour, ambiance bleutée la nuit.
+ const daylight=THREE.MathUtils.clamp(Math.sin(((hour-6)/12)*Math.PI),0,1);
+ ambientLight.intensity=.48+1.52*daylight;
+ sun.intensity=.22+2.88*daylight;
+ sun.color.setRGB(THREE.MathUtils.lerp(.28,1,daylight),THREE.MathUtils.lerp(.38,.82,daylight),THREE.MathUtils.lerp(.68,.58,daylight));
+ sun.position.set(-35,18+37*daylight,25);
+ const sky=new THREE.Color().setRGB(THREE.MathUtils.lerp(.025,.61,daylight),THREE.MathUtils.lerp(.045,.71,daylight),THREE.MathUtils.lerp(.09,.73,daylight));
+ scene.background.copy(sky);scene.fog.color.copy(sky);
 }
 updateClock();setInterval(updateClock,30000);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));});
