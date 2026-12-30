@@ -105,7 +105,28 @@ for(let i=0;i<6;i++){
  box(2.15,.9,.06,mat(0x3d3026),x,1.15,z+.94,false);
 }
 const cars=[car(-3.2,18,0x9d4934),car(3.2,-8,0xd0b65f,Math.PI),car(-3.2,-37,0x526e70)];
+
 const walkers=[person(-8.5,5,0xc36e35,0),person(8.6,-3,0x526c87,1),person(-8.4,-24,0x8c9b55,2),person(9,27,0x9c5148,3)];
+// Avatar joueur procédural : silhouette complète visible en caméra troisième personne.
+const avatar=new THREE.Group();
+const avatarSkin=mat(0x754b35),avatarShirt=mat(0x263f52),avatarPants=mat(0x242b30),avatarShoe=mat(0x171b1d);
+const avatarTorso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.62,4,8),avatarShirt);
+avatarTorso.position.y=1.32;avatar.add(avatarTorso);
+const avatarHead=new THREE.Mesh(new THREE.SphereGeometry(.245,14,12),avatarSkin);
+avatarHead.position.y=2.08;avatar.add(avatarHead);
+const avatarHair=new THREE.Mesh(new THREE.SphereGeometry(.25,12,8),mat(0x171717));
+avatarHair.scale.set(1,.48,1);avatarHair.position.set(0,2.25,0);avatar.add(avatarHair);
+const avatarLegs=[],avatarArms=[];
+for(const side of [-1,1]){
+ const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.58,3,7),avatarPants);
+ leg.position.set(side*.17,.53,0);avatar.add(leg);avatarLegs.push(leg);
+ const shoe=new THREE.Mesh(new THREE.BoxGeometry(.2,.12,.34),avatarShoe);
+ shoe.position.set(side*.17,.13,-.07);avatar.add(shoe);
+ const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.48,3,7),avatarSkin);
+ arm.position.set(side*.43,1.34,0);arm.rotation.z=side*.12;avatar.add(arm);avatarArms.push(arm);
+}
+avatar.position.set(0,0,10);scene.add(avatar);
+
 for(let i=0;i<8;i++){
  const x=(i%2?1:-1)*(1.5+(i%3)*.65),z=-35+i*10;
  const stall=box(.8,.8,.8,mat([0x9e573a,0x3f786c,0xc19a42][i%3]),x,.5,z,false);stall.rotation.y=.15*i;
@@ -167,6 +188,13 @@ function animate(){
   const speed=(keys.has('ShiftLeft')?12:6)*dt;
   playerX+=(Math.cos(yaw)*strafe-Math.sin(yaw)*forward)*speed;
   playerZ+=(-Math.sin(yaw)*strafe-Math.cos(yaw)*forward)*speed;
+  const moving=Math.abs(forward)+Math.abs(strafe)>0;
+  if(moving) avatar.rotation.y=yaw+Math.atan2(strafe,forward);
+  avatar.position.set(playerX,0,playerZ);
+  const stride=moving?Math.sin(t*10)*(keys.has('ShiftLeft')?0.62:0.38):Math.sin(t*2)*0.025;
+  avatarLegs[0].rotation.x=stride;avatarLegs[1].rotation.x=-stride;
+  avatarArms[0].rotation.x=-stride*.7;avatarArms[1].rotation.x=stride*.7;
+  avatarTorso.position.y=1.32+(moving?Math.abs(Math.sin(t*10))*.035:0);
   playerX=THREE.MathUtils.clamp(playerX,-9,9);playerZ=THREE.MathUtils.clamp(playerZ,-48,48);
  }
  const desired=new THREE.Vector3(playerX+Math.sin(yaw)*10,7.3,playerZ+Math.cos(yaw)*10);
