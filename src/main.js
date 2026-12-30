@@ -206,7 +206,60 @@ for(let i=0;i<4;i++){
 
 let yaw=0,pitch=-.13,playerX=0,playerZ=10,active=false,dragging=false,lastX=0,lastY=0;
 const keys=new Set(),touchMove=new Set(),clock=new THREE.Clock();
+// Bande-son originale synthétisée : groove urbain inspiré de la rumba congolaise.
+let musicContext=null,musicMaster=null,musicTimer=null,musicStep=0,musicEnabled=true;
+const guitarNotes=[392,440,523.25,587.33,523.25,440,349.23,392];
+function musicTone(freq,when,duration,type='triangle',volume=.1,slide=1){
+ const osc=musicContext.createOscillator(),gain=musicContext.createGain(),filter=musicContext.createBiquadFilter();
+ osc.type=type;osc.frequency.setValueAtTime(freq,when);osc.frequency.exponentialRampToValueAtTime(Math.max(35,freq*slide),when+duration);
+ filter.type='lowpass';filter.frequency.value=type==='sawtooth'?1500:3200;
+ gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(volume,when+.018);
+ gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+ osc.connect(filter);filter.connect(gain);gain.connect(musicMaster);
+ osc.start(when);osc.stop(when+duration+.03);
+}
+function musicNoise(when,duration,volume){
+ const buffer=musicContext.createBuffer(1,Math.ceil(musicContext.sampleRate*duration),musicContext.sampleRate);
+ const data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+ const src=musicContext.createBufferSource(),filter=musicContext.createBiquadFilter(),gain=musicContext.createGain();
+ src.buffer=buffer;filter.type='highpass';filter.frequency.value=4800;
+ gain.gain.setValueAtTime(volume,when);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+ src.connect(filter);filter.connect(gain);gain.connect(musicMaster);src.start(when);src.stop(when+duration);
+}
+function playMusicStep(){
+ if(!musicContext||musicContext.state!=='running'||!musicEnabled)return;
+ const now=musicContext.currentTime+.025,step=musicStep%16;
+ // Guitare claire en contretemps, basse ronde et percussion légère.
+ if([0,3,6,8,11,14].includes(step)){
+  const n=guitarNotes[(musicStep+Math.floor(musicStep/16))%guitarNotes.length];
+  musicTone(n,now,.24,'triangle',.055,.985);
+  musicTone(n*2,now+.012,.16,'sine',.018,.98);
+ }
+ if(step===0||step===8)musicTone(step===0?82.41:73.42,now,.34,'sine',.19,.52);
+ if([4,12].includes(step))musicTone(196,now,.13,'triangle',.055,.7);
+ if([2,6,10,14].includes(step))musicNoise(now,.055,.025);
+ if([4,12].includes(step))musicNoise(now,.085,.045);
+ musicStep++;
+}
+async function startKinshasaMusic(){
+ try{
+  if(!musicContext){
+   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+   if(!AudioContextClass)return;
+   musicContext=new AudioContextClass();
+   musicMaster=musicContext.createGain();musicMaster.gain.value=.42;musicMaster.connect(musicContext.destination);
+  }
+  await musicContext.resume();musicEnabled=true;
+  if(musicTimer)clearInterval(musicTimer);
+  musicStep=0;playMusicStep();musicTimer=setInterval(playMusicStep,210);
+ }catch(error){console.warn('Audio indisponible dans ce navigateur.',error);}
+}
+function stopKinshasaMusic(){
+ musicEnabled=false;if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+}
+
 function enterWorld(){
+ startKinshasaMusic();
  active=true;intro.classList.add('dismissed');crosshair.style.display='block';
  status.textContent='EXPLORATION LIBRE · KINSHASA';
  document.querySelector('#status').textContent='EXPLORATION LIBRE · KINSHASA';
@@ -219,7 +272,7 @@ document.addEventListener('pointerlockchange',()=>{
   document.querySelector('#status').textContent='CLIQUE SUR LA SCÈNE POUR REPRENDRE';
 });
 renderer.domElement.addEventListener('click',()=>{if(active&&matchMedia('(pointer:fine)').matches&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();});
-document.addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='KeyE')interactWithVendor();if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});
+document.addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='KeyE')interactWithVendor();if(e.code==='KeyM'){if(musicEnabled)stopKinshasaMusic();else startKinshasaMusic();}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});
 document.addEventListener('keyup',e=>keys.delete(e.code));
 document.addEventListener('mousemove',e=>{
  if(!active||document.pointerLockElement!==renderer.domElement)return;
