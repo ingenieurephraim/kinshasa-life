@@ -76,15 +76,19 @@ function car(x,z,color,rotation=0){
 }
 function person(x,z,shirt,phase=0){
  const group=new THREE.Group();group.position.set(x,0,z);
- const skin=mat(0x754b35),top=mat(shirt),pants=mat(0x343a3b);
- const torso=new THREE.Mesh(new THREE.CylinderGeometry(.22,.27,.85,7),top);torso.position.y=1.25;group.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),skin);head.position.y=1.85;group.add(head);
- const legs=[];
+ const skin=mat(0x75452f,.9),top=mat(shirt,.95),pants=mat(0x343a3b),hair=mat(0x171513);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.25,.48,5,10),top);torso.position.y=1.22;group.add(torso);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.085,.1,.16,10),skin);neck.position.y=1.62;group.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.19,18,14),skin);head.scale.set(.92,1.1,.94);head.position.y=1.83;group.add(head);
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.195,16,12),hair);cap.scale.set(1,.55,1);cap.position.set(0,1.96,-.005);group.add(cap);
+ const legs=[],arms=[];
  for(const side of [-1,1]){
-  const leg=new THREE.Mesh(new THREE.BoxGeometry(.18,.72,.2),pants);leg.position.set(side*.13,.48,0);group.add(leg);legs.push(leg);
-  const arm=new THREE.Mesh(new THREE.BoxGeometry(.14,.65,.16),skin);arm.position.set(side*.31,1.25,0);group.add(arm);
+  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.48,4,8),pants);leg.position.set(side*.12,.43,0);group.add(leg);legs.push(leg);
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.42,4,8),skin);arm.position.set(side*.3,1.2,0);group.add(arm);arms.push(arm);
+  const shoe=new THREE.Mesh(new THREE.BoxGeometry(.16,.1,.25),mat(0x191b1c));shoe.position.set(side*.12,.09,.035);group.add(shoe);
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),mat(0x171313));eye.position.set(side*.065,1.85,.17);group.add(eye);
  }
- group.userData={phase,legs};scene.add(group);return group;
+ group.userData={phase,legs,arms};scene.add(group);return group;
 }
 
 for(let i=0;i<9;i++){
