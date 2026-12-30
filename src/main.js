@@ -138,6 +138,16 @@ const nose=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),avatarSkin);
 nose.scale.set(.7,1.1,.8);nose.position.set(0,1.965,.225);avatar.add(nose);
 const mouth=new THREE.Mesh(new THREE.BoxGeometry(.075,.012,.012),mat(0x43251f));
 mouth.position.set(0,1.89,.213);avatar.add(mouth);
+// Détails de surface supplémentaires pour casser l'aspect trop lisse du personnage.
+const shirtSeam=new THREE.Mesh(new THREE.BoxGeometry(.43,.018,.018),mat(0x526879));
+shirtSeam.position.set(0,1.01,.265);avatar.add(shirtSeam);
+const collar=new THREE.Mesh(new THREE.TorusGeometry(.115,.025,8,20),mat(0x182b38));
+collar.position.set(0,1.57,.02);collar.rotation.x=Math.PI/2;avatar.add(collar);
+const eyeHighlights=[];
+for(const side of [-1,1]){
+ const glint=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),new THREE.MeshBasicMaterial({color:0xe7d9c8}));
+ glint.position.set(side*.078,2.03,.229);avatar.add(glint);eyeHighlights.push(glint);
+}
 const avatarLegs=[],avatarArms=[];
 for(const side of [-1,1]){
  const hip=new THREE.Mesh(new THREE.SphereGeometry(.15,14,12),avatarPants);
@@ -193,7 +203,8 @@ function enterWorld(){
  document.querySelector('#status').textContent='EXPLORATION LIBRE · KINSHASA';
  if(matchMedia('(pointer:fine)').matches) renderer.domElement.requestPointerLock?.();
 }
-playButton.addEventListener('click',enterWorld);\ndocument.querySelector('#interact').addEventListener('click',interactWithVendor);
+playButton.addEventListener('click',enterWorld);
+document.querySelector('#interact').addEventListener('click',interactWithVendor);
 document.addEventListener('pointerlockchange',()=>{
  if(active && document.pointerLockElement!==renderer.domElement && matchMedia('(pointer:fine)').matches)
   document.querySelector('#status').textContent='CLIQUE SUR LA SCÈNE POUR REPRENDRE';
