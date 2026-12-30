@@ -1,0 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root { font-family: Inter, system-ui, sans-serif; color: #fff; background: #101820; }
+* { box-sizing: border-box; }
+html, body, #app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+canvas { display: block; width: 100%; height: 100%; }
+#hud { position: fixed; z-index: 2; inset: 22px 26px auto; pointer-events: none; text-shadow: 0 2px 12px #000; }
+.brand { font: 800 28px 'Barlow Condensed', sans-serif; letter-spacing: 2px; }
+.brand span, h1 span { color: #f2a43a; }
+.location { margin-top: 3px; font-size: 10px; letter-spacing: 2px; opacity: .8; }
+.help { position: fixed; right: 26px; top: 28px; font-size: 11px; opacity: .8; }
+#intro { position: fixed; z-index: 3; inset: 0; display: grid; place-items: center; background: linear-gradient(110deg, rgba(5,12,17,.92), rgba(5,12,17,.46)); }
+.panel { width: min(520px, calc(100% - 40px)); padding: 42px; border-left: 3px solid #f2a43a; background: rgba(12,22,29,.8); box-shadow: 0 24px 90px #0008; }
+.eyebrow { color: #f2a43a; font-size: 10px; letter-spacing: 3px; font-weight: 700; }
+h1 { font: 800 clamp(48px, 9vw, 78px)/.88 'Barlow Condensed', sans-serif; letter-spacing: 1px; margin: 18px 0; }
+.panel p { color: #c6d0d5; font-size: 14px; margin: 0 0 26px; }
+button { border: 0; padding: 15px 22px; background: #f2a43a; color: #161b20; font-weight: 800; letter-spacing: 1px; cursor: pointer; }
+button:hover { background: #ffc16a; }
+small { display: block; margin-top: 18px; color: #829098; font-size: 10px; }
+#crosshair { position: fixed; z-index: 2; left: 50%; top: 50%; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 5px #000; transform: translate(-50%,-50%); display: none; pointer-events: none; }
+#status { position: fixed; bottom: 20px; left: 26px; z-index: 2; color: #fff; font-size: 10px; letter-spacing: 2px; text-shadow: 0 2px 8px #000; pointer-events: none; }
+@media (max-width: 650px) { .help { display: none; } .panel { padding: 30px 24px; } }
