@@ -179,10 +179,21 @@ const markerRing=new THREE.Mesh(new THREE.TorusGeometry(.8,.055,8,32),mat(0xf2b6
 markerRing.rotation.x=Math.PI/2;markerRing.position.y=.08;vendorMarker.add(markerRing);
 const markerOrb=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),mat(0xffd071));
 markerOrb.position.y=2.6;vendorMarker.add(markerOrb);scene.add(vendorMarker);
-let vendorVisited=false,marketVisited=false,toastTimer=null;
+let vendorVisited=false,marketVisited=false,taxiVisited=false,toastTimer=null;
 const interactionHint=document.querySelector('#interaction-hint');
 const dialogueToast=document.querySelector('#dialogue-toast');
 const marketPosition=new THREE.Vector3(9.2,0,-20);
+const taxiPosition=new THREE.Vector3(5.3,0,-25);
+const missionTaxi=car(taxiPosition.x,taxiPosition.z,0xe0b72d,Math.PI);
+missionTaxi.userData.wheels.forEach(wheel=>wheel.rotation.x=0);
+const taxiMarker=new THREE.Group();taxiMarker.position.copy(taxiPosition);
+const taxiRing=new THREE.Mesh(new THREE.TorusGeometry(.82,.055,8,32),mat(0xffd44f));
+taxiRing.rotation.x=Math.PI/2;taxiRing.position.y=.08;taxiMarker.add(taxiRing);
+const taxiOrb=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),mat(0xffe27a));
+taxiOrb.position.y=2.55;taxiMarker.add(taxiOrb);scene.add(taxiMarker);
+const wallet=document.createElement('div');wallet.id='wallet';wallet.textContent='PORTEFEUILLE · 0 FC';
+Object.assign(wallet.style,{position:'absolute',top:'76px',right:'18px',zIndex:'8',padding:'10px 13px',border:'1px solid rgba(255,255,255,.22)',borderRadius:'8px',background:'rgba(12,20,24,.72)',color:'#f6d68a',font:'600 12px system-ui',letterSpacing:'.06em',backdropFilter:'blur(8px)'});app.append(wallet);
+let cash=0;
 const marketMarker=new THREE.Group();marketMarker.position.copy(marketPosition);
 const marketRing=new THREE.Mesh(new THREE.TorusGeometry(.78,.055,8,32),mat(0x6ed6a0));
 marketRing.rotation.x=Math.PI/2;marketRing.position.y=.08;marketMarker.add(marketRing);
@@ -205,8 +216,15 @@ function interactWithVendor(){
  }
  if(vendorVisited&&!marketVisited&&marketDistance<=3.5){
   marketVisited=true;marketMarker.visible=false;
-  document.querySelector('#objective').textContent='MISSION TERMINÉE · TOUR DU MARCHÉ';
-  showDialogue('VENDEUSE : « Sango nini ? Yaka, tika tosolola ! » — Quelles nouvelles ? Viens, parlons un peu !');
+  document.querySelector('#objective').textContent='OBJECTIF : REJOINDRE LE TAXI JAUNE';
+  showDialogue('VENDEUSE : « Merci ndeko ! Taxi ezali wana. » — Merci ! Le taxi t’attend là-bas.');
+  return;
+ }
+ const taxiDistance=Math.hypot(playerX-taxiPosition.x,playerZ-taxiPosition.z);
+ if(marketVisited&&!taxiVisited&&taxiDistance<=3.5){
+  taxiVisited=true;taxiMarker.visible=false;cash+=1500;wallet.textContent='PORTEFEUILLE · '+cash.toLocaleString('fr-FR')+' FC';
+  document.querySelector('#objective').textContent='MISSION TERMINÉE · PREMIÈRE COURSE +1 500 FC';
+  showDialogue('CHAUFFEUR : « Tokeyi ! » — C’est parti ! Tu as gagné 1 500 FC pour ta première course.');
  }
 }
 
@@ -330,15 +348,19 @@ function animate(){
   avatar.position.set(playerX,0,playerZ);
   const vendorDistance=Math.hypot(playerX-vendorPosition.x,playerZ-vendorPosition.z);
   const marketDistance=Math.hypot(playerX-marketPosition.x,playerZ-marketPosition.z);
+  const taxiDistance=Math.hypot(playerX-taxiPosition.x,playerZ-taxiPosition.z);
   const nearVendor=!vendorVisited&&vendorDistance<4.2;
   const nearMarket=vendorVisited&&!marketVisited&&marketDistance<4.2;
-  interactionHint.classList.toggle('visible',nearVendor||nearMarket);
+  const nearTaxi=marketVisited&&!taxiVisited&&taxiDistance<4.2;
+  interactionHint.classList.toggle('visible',nearVendor||nearMarket||nearTaxi);
   interactionHint.querySelector('span').textContent='E';
-  interactionHint.childNodes[1].textContent=nearMarket?' PARLER À LA VENDEUSE ':' PARLER AU VENDEUR ';
+  interactionHint.childNodes[1].textContent=nearMarket?' PARLER À LA VENDEUSE ':nearTaxi?' MONTER DANS LE TAXI ':' PARLER AU VENDEUR ';
   vendorMarker.position.y=.12+Math.sin(t*2.8)*.08;
   markerOrb.position.y=2.55+Math.sin(t*2.8)*.16;
   marketMarker.position.y=.12+Math.sin(t*2.4+1)*.08;
   marketOrb.position.y=2.5+Math.sin(t*2.4+1)*.16;
+  taxiMarker.position.y=.12+Math.sin(t*2.6+.5)*.08;
+  taxiOrb.position.y=2.55+Math.sin(t*2.6+.5)*.16;
 
   const stride=moving?Math.sin(t*10)*(keys.has('ShiftLeft')?0.62:0.38):Math.sin(t*2)*0.025;
   avatarLegs[0].rotation.x=stride;avatarLegs[1].rotation.x=-stride;
