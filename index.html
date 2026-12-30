@@ -2,35 +2,42 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101b25" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#15212a" />
     <meta name="description" content="KINSHASA LIFE — La vie quotidienne à Kinshasa." />
     <title>KINSHASA LIFE — La vie quotidienne à Kinshasa</title>
   </head>
   <body>
-    <div id="app">
-      <div id="loading" class="loading-screen">
-        <div class="loading-mark">KL</div>
-        <p>Préparation de Kinshasa…</p>
-      </div>
-      <div class="hud">
+    <main id="app">
+      <div id="loading" class="loading-screen"><div class="loading-mark">KL</div><p>PRÉPARATION DE KINSHASA…</p></div>
+      <header class="hud">
         <div class="brand"><span class="brand-mark">KL</span><span><strong>KINSHASA LIFE</strong><small>LA VIE QUOTIDIENNE À KINSHASA</small></span></div>
-        <div class="location"><span class="live-dot"></span> KINSHASA · RDC <span class="separator">/</span> QUARTIER DE DÉMO</div>
-        <div class="time-panel"><span id="clock">08:15</span><small>MATIN</small></div>
-      </div>
-      <div class="intro">
+        <div class="location"><span class="live-dot"></span> KINSHASA · RDC <span class="separator">/</span> QUARTIER POPULAIRE</div>
+        <div class="time-panel"><span id="clock">08:15</span><small id="daypart">MATIN</small></div>
+      </header>
+      <section id="intro" class="intro">
         <p class="eyebrow">BIENVENUE À KINSHASA</p>
         <h1>La ville<br /><em>est vivante.</em></h1>
-        <p class="intro-copy">Explore un premier aperçu de ton monde ouvert.</p>
-        <div class="controls-hint"><span>W A S D</span> SE DÉPLACER <i></i> <span>SOURIS</span> ORIENTER LA CAMÉRA</div>
-      </div>
-      <div class="bottom-bar">
-        <div class="status"><span class="live-dot"></span> SIMULATION EN COURS</div>
-        <div class="bottom-center">PROTOTYPE 01 <span>·</span> ENVIRONNEMENT URBAIN</div>
-        <div class="version">KINSHASA LIFE <b>V0.1</b></div>
-      </div>
+        <p class="intro-copy">Découvre les rues, les commerces et l'ambiance de la capitale congolaise.</p>
+        <button id="play" class="play-button" type="button">ENTRER DANS LA VILLE <span>→</span></button>
+        <div class="controls-hint"><span>W A S D</span> SE DÉPLACER <i></i> <span>SOURIS / GLISSER</span> ORIENTER LA CAMÉRA</div>
+        <p class="mobile-note">Sur téléphone : utilise les commandes à l'écran et glisse sur la scène pour regarder autour de toi.</p>
+      </section>
       <div id="crosshair" aria-hidden="true">+</div>
-    </div>
+      <div id="status" class="status">MONDE 3D EN CHARGEMENT</div>
+      <div id="touch-controls" class="touch-controls" aria-label="Commandes tactiles">
+        <div class="dpad">
+          <button data-move="forward" aria-label="Avancer">▲</button>
+          <div><button data-move="left" aria-label="Aller à gauche">◀</button><button data-move="back" aria-label="Reculer">▼</button><button data-move="right" aria-label="Aller à droite">▶</button></div>
+        </div>
+        <button id="run" class="run-button" aria-label="Courir">COURIR</button>
+      </div>
+      <footer class="bottom-bar">
+        <div class="status-line"><span class="live-dot"></span> <span id="world-status">SIMULATION EN COURS</span></div>
+        <div class="bottom-center">PROTOTYPE 01 <span>·</span> ENVIRONNEMENT URBAIN</div>
+        <div class="version">KINSHASA LIFE <b>V0.2</b></div>
+      </footer>
+    </main>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
