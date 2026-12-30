@@ -179,18 +179,35 @@ const markerRing=new THREE.Mesh(new THREE.TorusGeometry(.8,.055,8,32),mat(0xf2b6
 markerRing.rotation.x=Math.PI/2;markerRing.position.y=.08;vendorMarker.add(markerRing);
 const markerOrb=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),mat(0xffd071));
 markerOrb.position.y=2.6;vendorMarker.add(markerOrb);scene.add(vendorMarker);
-let vendorVisited=false,toastTimer=null;
+let vendorVisited=false,marketVisited=false,toastTimer=null;
 const interactionHint=document.querySelector('#interaction-hint');
 const dialogueToast=document.querySelector('#dialogue-toast');
-function interactWithVendor(){
- if(!active||vendorVisited||Math.hypot(playerX-vendorPosition.x,playerZ-vendorPosition.z)>3.5)return;
- vendorVisited=true;interactionHint.classList.remove('visible');
- vendorMarker.visible=false;
- document.querySelector('#objective').textContent='OBJECTIF TERMINÉ · RENCONTRER LE VENDEUR';
- dialogueToast.textContent='VENDEUR : « Mbote ndeko ! Ozali koluka nini ? » — Bonjour, qu’est-ce que tu cherches ?';
- dialogueToast.classList.add('visible');
+const marketPosition=new THREE.Vector3(9.2,0,-20);
+const marketMarker=new THREE.Group();marketMarker.position.copy(marketPosition);
+const marketRing=new THREE.Mesh(new THREE.TorusGeometry(.78,.055,8,32),mat(0x6ed6a0));
+marketRing.rotation.x=Math.PI/2;marketRing.position.y=.08;marketMarker.add(marketRing);
+const marketOrb=new THREE.Mesh(new THREE.SphereGeometry(.15,12,10),mat(0x8df0b8));
+marketOrb.position.y=2.5;marketMarker.add(marketOrb);scene.add(marketMarker);
+function showDialogue(message){
+ dialogueToast.textContent=message;dialogueToast.classList.add('visible');
  if(toastTimer)clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>dialogueToast.classList.remove('visible'),6500);
+}
+function interactWithVendor(){
+ if(!active)return;
+ const vendorDistance=Math.hypot(playerX-vendorPosition.x,playerZ-vendorPosition.z);
+ const marketDistance=Math.hypot(playerX-marketPosition.x,playerZ-marketPosition.z);
+ if(!vendorVisited&&vendorDistance<=3.5){
+  vendorVisited=true;vendorMarker.visible=false;
+  document.querySelector('#objective').textContent='OBJECTIF : REJOINDRE LA VENDEUSE AU MARCHÉ';
+  showDialogue('VENDEUR : « Mbote ndeko ! Ozali koluka nini ? » — Bonjour, qu’est-ce que tu cherches ?');
+  return;
+ }
+ if(vendorVisited&&!marketVisited&&marketDistance<=3.5){
+  marketVisited=true;marketMarker.visible=false;
+  document.querySelector('#objective').textContent='MISSION TERMINÉE · TOUR DU MARCHÉ';
+  showDialogue('VENDEUSE : « Sango nini ? Yaka, tika tosolola ! » — Quelles nouvelles ? Viens, parlons un peu !');
+ }
 }
 
 for(let i=0;i<8;i++){
@@ -312,9 +329,16 @@ function animate(){
   if(moving) avatar.rotation.y=yaw+Math.atan2(strafe,forward);
   avatar.position.set(playerX,0,playerZ);
   const vendorDistance=Math.hypot(playerX-vendorPosition.x,playerZ-vendorPosition.z);
-  interactionHint.classList.toggle('visible',!vendorVisited&&vendorDistance<4.2);
+  const marketDistance=Math.hypot(playerX-marketPosition.x,playerZ-marketPosition.z);
+  const nearVendor=!vendorVisited&&vendorDistance<4.2;
+  const nearMarket=vendorVisited&&!marketVisited&&marketDistance<4.2;
+  interactionHint.classList.toggle('visible',nearVendor||nearMarket);
+  interactionHint.querySelector('span').textContent='E';
+  interactionHint.childNodes[1].textContent=nearMarket?' PARLER À LA VENDEUSE ':' PARLER AU VENDEUR ';
   vendorMarker.position.y=.12+Math.sin(t*2.8)*.08;
   markerOrb.position.y=2.55+Math.sin(t*2.8)*.16;
+  marketMarker.position.y=.12+Math.sin(t*2.4+1)*.08;
+  marketOrb.position.y=2.5+Math.sin(t*2.4+1)*.16;
 
   const stride=moving?Math.sin(t*10)*(keys.has('ShiftLeft')?0.62:0.38):Math.sin(t*2)*0.025;
   avatarLegs[0].rotation.x=stride;avatarLegs[1].rotation.x=-stride;
