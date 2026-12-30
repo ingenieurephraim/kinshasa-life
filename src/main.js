@@ -86,8 +86,13 @@ function person(x,z,shirt,phase=0){
   const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.48,4,8),pants);leg.position.set(side*.12,.43,0);group.add(leg);legs.push(leg);
   const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.42,4,8),skin);arm.position.set(side*.3,1.2,0);group.add(arm);arms.push(arm);
   const shoe=new THREE.Mesh(new THREE.BoxGeometry(.16,.1,.25),mat(0x191b1c));shoe.position.set(side*.12,.09,.035);group.add(shoe);
-  const eye=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),mat(0x171313));eye.position.set(side*.065,1.85,.17);group.add(eye);
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),mat(0x171313));eye.position.set(side*.065,1.85,.17);group.add(eye);
+  const ear=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),skin);ear.position.set(side*.18,1.83,0);group.add(ear);
  }
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(.027,10,8),skin);nose.scale.set(.75,1.15,.8);nose.position.set(0,1.81,.18);group.add(nose);
+ const mouth=new THREE.Mesh(new THREE.BoxGeometry(.055,.009,.01),mat(0x43251f));mouth.position.set(0,1.755,.17);group.add(mouth);
+ group.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;}});
+
  group.userData={phase,legs,arms};scene.add(group);return group;
 }
 
@@ -130,7 +135,7 @@ for(const side of [-1,1]){
  const ear=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),avatarSkin);
  ear.position.set(side*.22,1.99,0);avatar.add(ear);
  const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),avatarEye);
- eye.position.set(side*.083,2.025,.207);avatar.add(eye);
+ eye.position.set(side*.083,2.025,.207);avatar.add(eye);avatarEyes.push(eye);
  const brow=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.025),avatarHairMat);
  brow.position.set(side*.083,2.075,.205);avatar.add(brow);
 }
@@ -148,7 +153,7 @@ for(const side of [-1,1]){
  const glint=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),new THREE.MeshBasicMaterial({color:0xe7d9c8}));
  glint.position.set(side*.078,2.03,.229);avatar.add(glint);eyeHighlights.push(glint);
 }
-const avatarLegs=[],avatarArms=[];
+const avatarLegs=[],avatarArms=[],avatarEyes=[];
 for(const side of [-1,1]){
  const hip=new THREE.Mesh(new THREE.SphereGeometry(.15,14,12),avatarPants);
  hip.scale.set(1,.8,1);hip.position.set(side*.145,.88,0);avatar.add(hip);
@@ -163,6 +168,7 @@ for(const side of [-1,1]){
  const hand=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),avatarSkin);
  hand.position.set(side*.4,.91,0);avatar.add(hand);
 }
+avatar.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;}});
 avatar.position.set(0,0,10);scene.add(avatar);
 const vendorPosition=new THREE.Vector3(-2.8,0,5);
 const vendorMarker=new THREE.Group();vendorMarker.position.copy(vendorPosition);
@@ -258,6 +264,9 @@ function animate(){
   avatarLegs[0].rotation.x=stride;avatarLegs[1].rotation.x=-stride;
   avatarArms[0].rotation.x=-stride*.7;avatarArms[1].rotation.x=stride*.7;
   avatarTorso.position.y=1.32+(moving?Math.abs(Math.sin(t*10))*.035:0);
+  // Clignement discret des yeux pour éviter l'effet de mannequin figé.
+  const blink=Math.max(0,1-Math.abs(((t+1.7)%4.6)-4.48)/.09);
+  avatarEyes.forEach(eye=>{eye.scale.y=1-blink*.82;});
   playerX=THREE.MathUtils.clamp(playerX,-9,9);playerZ=THREE.MathUtils.clamp(playerZ,-48,48);
  }
  const desired=new THREE.Vector3(playerX+Math.sin(yaw)*10,7.3,playerZ+Math.cos(yaw)*10);
