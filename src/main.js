@@ -10,14 +10,16 @@ const loading = document.querySelector('#loading');
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9bb3b8);
-scene.fog = new THREE.Fog(0x9bb3b8, 55, 180);
-const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 300);
+scene.fog = new THREE.Fog(0x9bb3b8, 42, 145);
+const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.1, 300);
 camera.position.set(7, 7, 18);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMappingExposure = 1.18;
+renderer.info.autoReset = true;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
@@ -57,6 +59,17 @@ function makeBuilding(x,z,w,d,h,seed){
   box(.53,.07,.08,dark,wx,wy-.43,z+d/2+.04,false);
  }
  if(seed%3===0) box(w*.72,.18,.7,mat(0x8c4f36),x,.95,z+d/2+.35,false);
+}
+function streetLamp(x,z){
+ const poleMat=mat(0x30383a,.7),glow=new THREE.MeshStandardMaterial({color:0xffd79a,emissive:0xffa947,emissiveIntensity:2.2});
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.065,.09,5.5,8),poleMat);pole.position.set(x,2.75,z);pole.castShadow=true;scene.add(pole);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(.08,.08,1.15),poleMat);arm.position.set(x,5.35,z+(x<0?.48:-.48));scene.add(arm);
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),glow);bulb.position.set(x,5.2,z+(x<0?.95:-.95));scene.add(bulb);
+ const light=new THREE.PointLight(0xffc77a,.65,13,2);light.position.copy(bulb.position);scene.add(light);
+}
+function addPowerLine(x1,z1,x2,z2,y){
+ const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x1,y,z1),new THREE.Vector3((x1+x2)/2,y-.7,(z1+z2)/2),new THREE.Vector3(x2,y,z2));
+ const wire=new THREE.Mesh(new THREE.TubeGeometry(curve,18,.018,5,false),mat(0x252b2c,.65));scene.add(wire);
 }
 function tree(x,z,scale=1){
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.14*scale,.22*scale,2.1*scale,7),mat(0x604632));
@@ -109,6 +122,11 @@ for(let z=-53;z<55;z+=7)box(.16,.025,3.2,roadLine,0,.085,z,false);
 for(const side of [-1,1]){
  box(2.3,.18,110,concrete,side*7.7,.02,0,false);
  for(let i=0;i<11;i++)tree(side*(10.2+(i%2)*.5),-47+i*9,.75+(i%3)*.12);
+ for(let i=0;i<6;i++)streetLamp(side*8.65,-42+i*16);
+}
+for(let z=-42;z<=42;z+=14){
+ addPowerLine(-10,z,-10,z+14,7.2);
+ addPowerLine(10,z,10,z+14,7.2);
 }
 for(let i=0;i<6;i++){
  const x=i%2?9.2:-9.2,z=-20+i*8;
@@ -118,7 +136,13 @@ for(let i=0;i<6;i++){
 }
 const cars=[car(-3.2,18,0x9d4934),car(3.2,-8,0xd0b65f,Math.PI),car(-3.2,-37,0x526e70)];
 
-const walkers=[person(-8.5,5,0xc36e35,0),person(8.6,-3,0x526c87,1),person(-8.4,-24,0x8c9b55,2),person(9,27,0x9c5148,3)];
+const walkers=[
+ person(-8.5,5,0xc36e35,0),person(8.6,-3,0x526c87,1),
+ person(-8.4,-24,0x8c9b55,2),person(9,27,0x9c5148,3),
+ person(-7.9,18,0x7c4d83,4),person(8.2,13,0xb49a42,5),
+ person(-8.3,-8,0x3f7a6c,6),person(8.4,-34,0x9a6047,7),
+ person(-7.8,39,0x536b8c,8),person(8.1,43,0x8d4b45,9)
+];
 // Avatar humain amélioré : volumes anatomiques, visage, cheveux, vêtements et chaussures.
 const avatar=new THREE.Group();
 const avatarSkin=new THREE.MeshStandardMaterial({color:0x75452f,roughness:.88});
@@ -371,9 +395,10 @@ function animate(){
   avatarEyes.forEach(eye=>{eye.scale.y=1-blink*.82;});
   playerX=THREE.MathUtils.clamp(playerX,-9,9);playerZ=THREE.MathUtils.clamp(playerZ,-48,48);
  }
- const desired=new THREE.Vector3(playerX+Math.sin(yaw)*10,7.3,playerZ+Math.cos(yaw)*10);
- camera.position.lerp(desired,.09);
- camera.lookAt(playerX-Math.sin(yaw)*5,2.2+pitch*7,playerZ-Math.cos(yaw)*5);
+ // Caméra rapprochée à l'épaule, dans l'esprit d'un jeu d'action en monde ouvert.
+ const desired=new THREE.Vector3(playerX+Math.sin(yaw)*6.8,4.25,playerZ+Math.cos(yaw)*6.8);
+ camera.position.lerp(desired,.075);
+ camera.lookAt(playerX-Math.sin(yaw)*2.2,1.65+pitch*4,playerZ-Math.cos(yaw)*2.2);
  cars[0].position.z-=dt*4.4;if(cars[0].position.z<-52)cars[0].position.z=52;
  cars[1].position.z+=dt*3.1;if(cars[1].position.z>52)cars[1].position.z=-52;
  cars[2].position.z-=dt*2.8;if(cars[2].position.z<-52)cars[2].position.z=52;
@@ -400,6 +425,7 @@ function updateClock(){
  sun.position.set(-35,18+37*daylight,25);
  const sky=new THREE.Color().setRGB(THREE.MathUtils.lerp(.025,.61,daylight),THREE.MathUtils.lerp(.045,.71,daylight),THREE.MathUtils.lerp(.09,.73,daylight));
  scene.background.copy(sky);scene.fog.color.copy(sky);
+ scene.traverse(object=>{if(object.isPointLight&&object.distance===13)object.intensity=.65*(1-daylight);});
 }
 updateClock();setInterval(updateClock,30000);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));});
