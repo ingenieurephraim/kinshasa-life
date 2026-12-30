@@ -126,6 +126,25 @@ for(const side of [-1,1]){
  arm.position.set(side*.43,1.34,0);arm.rotation.z=side*.12;avatar.add(arm);avatarArms.push(arm);
 }
 avatar.position.set(0,0,10);scene.add(avatar);
+const vendorPosition=new THREE.Vector3(-2.8,0,5);
+const vendorMarker=new THREE.Group();vendorMarker.position.copy(vendorPosition);
+const markerRing=new THREE.Mesh(new THREE.TorusGeometry(.8,.055,8,32),mat(0xf2b65e));
+markerRing.rotation.x=Math.PI/2;markerRing.position.y=.08;vendorMarker.add(markerRing);
+const markerOrb=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),mat(0xffd071));
+markerOrb.position.y=2.6;vendorMarker.add(markerOrb);scene.add(vendorMarker);
+let vendorVisited=false,toastTimer=null;
+const interactionHint=document.querySelector('#interaction-hint');
+const dialogueToast=document.querySelector('#dialogue-toast');
+function interactWithVendor(){
+ if(!active||vendorVisited||Math.hypot(playerX-vendorPosition.x,playerZ-vendorPosition.z)>3.5)return;
+ vendorVisited=true;interactionHint.classList.remove('visible');
+ vendorMarker.visible=false;
+ document.querySelector('#objective').textContent='OBJECTIF TERMINÉ · RENCONTRER LE VENDEUR';
+ dialogueToast.textContent='VENDEUR : « Mbote ndeko ! Ozali koluka nini ? » — Bonjour, qu’est-ce que tu cherches ?';
+ dialogueToast.classList.add('visible');
+ if(toastTimer)clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>dialogueToast.classList.remove('visible'),6500);
+}
 
 for(let i=0;i<8;i++){
  const x=(i%2?1:-1)*(1.5+(i%3)*.65),z=-35+i*10;
@@ -146,13 +165,13 @@ function enterWorld(){
  document.querySelector('#status').textContent='EXPLORATION LIBRE · KINSHASA';
  if(matchMedia('(pointer:fine)').matches) renderer.domElement.requestPointerLock?.();
 }
-playButton.addEventListener('click',enterWorld);
+playButton.addEventListener('click',enterWorld);\ndocument.querySelector('#interact').addEventListener('click',interactWithVendor);
 document.addEventListener('pointerlockchange',()=>{
  if(active && document.pointerLockElement!==renderer.domElement && matchMedia('(pointer:fine)').matches)
   document.querySelector('#status').textContent='CLIQUE SUR LA SCÈNE POUR REPRENDRE';
 });
 renderer.domElement.addEventListener('click',()=>{if(active&&matchMedia('(pointer:fine)').matches&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();});
-document.addEventListener('keydown',e=>{keys.add(e.code);if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});
+document.addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='KeyE')interactWithVendor();if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});
 document.addEventListener('keyup',e=>keys.delete(e.code));
 document.addEventListener('mousemove',e=>{
  if(!active||document.pointerLockElement!==renderer.domElement)return;
@@ -191,6 +210,11 @@ function animate(){
   const moving=Math.abs(forward)+Math.abs(strafe)>0;
   if(moving) avatar.rotation.y=yaw+Math.atan2(strafe,forward);
   avatar.position.set(playerX,0,playerZ);
+  const vendorDistance=Math.hypot(playerX-vendorPosition.x,playerZ-vendorPosition.z);
+  interactionHint.classList.toggle('visible',!vendorVisited&&vendorDistance<4.2);
+  vendorMarker.position.y=.12+Math.sin(t*2.8)*.08;
+  markerOrb.position.y=2.55+Math.sin(t*2.8)*.16;
+
   const stride=moving?Math.sin(t*10)*(keys.has('ShiftLeft')?0.62:0.38):Math.sin(t*2)*0.025;
   avatarLegs[0].rotation.x=stride;avatarLegs[1].rotation.x=-stride;
   avatarArms[0].rotation.x=-stride*.7;avatarArms[1].rotation.x=stride*.7;
