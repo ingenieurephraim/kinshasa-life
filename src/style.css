@@ -46,3 +46,12 @@ h1 em{font-style:normal;color:#e8ad58}
 .loading-screen p{font:9px 'DM Mono',monospace;letter-spacing:2px;color:#c5c8c1;margin-top:17px}
 @media(max-width:650px){.hud{left:18px;right:18px;top:16px}.location{display:none}.intro{left:7%;right:7%;top:25%}h1{letter-spacing:-3px;font-size:clamp(48px,14vw,72px)}.intro-copy{font-size:12px}.controls-hint{font-size:7px;gap:7px;margin-top:20px}.mobile-note{display:block}.bottom-bar{left:18px;right:18px;bottom:14px}.bottom-center{display:none}#status{left:18px;bottom:43px}.touch-controls{display:flex}}
 @media(max-height:650px) and (min-width:651px){.intro{top:21%}.controls-hint{margin-top:18px}}
+
+#interaction-hint{position:absolute;z-index:3;left:50%;bottom:105px;transform:translate(-50%,12px);display:flex;align-items:center;gap:10px;padding:10px 13px;background:rgba(17,28,34,.9);border:1px solid #e8ad5866;color:#f3eee2;font:9px 'DM Mono',monospace;letter-spacing:1px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap}
+#interaction-hint.visible{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#interaction-hint>span{display:grid;place-items:center;width:23px;height:23px;border:1px solid #e8ad58;color:#e8ad58;font-weight:500}
+#interaction-hint button{border:0;background:#e8ad58;color:#17212a;padding:7px 9px;font:700 8px 'DM Mono',monospace;letter-spacing:.7px;cursor:pointer}
+#dialogue-toast{position:absolute;z-index:4;left:50%;bottom:155px;transform:translate(-50%,10px);width:min(540px,calc(100% - 36px));padding:15px 18px;background:rgba(17,28,34,.94);border-left:3px solid #e8ad58;color:#f3eee2;font-size:12px;line-height:1.6;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+#dialogue-toast.visible{opacity:1;transform:translate(-50%,0)}
+#objective{position:absolute;z-index:2;top:88px;left:34px;color:#f0d3a2;font:8px 'DM Mono',monospace;letter-spacing:1.2px;text-shadow:0 2px 8px #000;pointer-events:none}
+@media(max-width:650px){#interaction-hint{bottom:145px;font-size:8px;gap:7px}#dialogue-toast{bottom:200px;font-size:11px}#objective{top:68px;left:18px;max-width:70%;font-size:7px}}
