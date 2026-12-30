@@ -131,6 +131,7 @@ const avatarHead=new THREE.Mesh(new THREE.SphereGeometry(.235,24,18),avatarSkin)
 avatarHead.scale.set(.91,1.12,.94);avatarHead.position.y=1.99;avatar.add(avatarHead);
 const avatarHair=new THREE.Mesh(new THREE.SphereGeometry(.245,20,14),avatarHairMat);
 avatarHair.scale.set(1,.62,1.04);avatarHair.position.set(0,2.17,-.005);avatar.add(avatarHair);
+const avatarLegs=[],avatarArms=[],avatarEyes=[];
 for(const side of [-1,1]){
  const ear=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),avatarSkin);
  ear.position.set(side*.22,1.99,0);avatar.add(ear);
@@ -153,7 +154,6 @@ for(const side of [-1,1]){
  const glint=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),new THREE.MeshBasicMaterial({color:0xe7d9c8}));
  glint.position.set(side*.078,2.03,.229);avatar.add(glint);eyeHighlights.push(glint);
 }
-const avatarLegs=[],avatarArms=[],avatarEyes=[];
 for(const side of [-1,1]){
  const hip=new THREE.Mesh(new THREE.SphereGeometry(.15,14,12),avatarPants);
  hip.scale.set(1,.8,1);hip.position.set(side*.145,.88,0);avatar.add(hip);
@@ -278,6 +278,7 @@ function animate(){
  walkers.forEach((p,i)=>{
   p.position.z+=Math.sin(t*.8+i)*dt*.22;p.position.x+=Math.cos(t*.7+i)*dt*.08;
   p.userData.legs.forEach((leg,j)=>{leg.rotation.x=Math.sin(t*3+i+j)*.12;});
+  p.userData.arms.forEach((arm,j)=>{arm.rotation.x=-Math.sin(t*3+i+j)*.1;});
  });
  renderer.render(scene,camera);
 }
